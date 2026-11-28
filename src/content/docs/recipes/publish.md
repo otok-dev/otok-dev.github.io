@@ -118,5 +118,15 @@ request as for an entry; `otok install` then avoids the version, and `otok audit
 
 **Each variant is published on its own**, from a machine that builds its target, with revisions of its own.
 
+**Inputs that go missing are reported.** Every week the index asks whether the inputs of every published version can
+still be fetched: the recipe's commit, the source and the resources, without downloading them. A version with one
+missing gets a record in the index's
+[`availability.toml`](https://github.com/otok-dev/index/blob/main/availability.toml): `otok info` says *inputs
+unavailable since …* beside it, and the catalog marks it. A server that does not answer, or answers with an error of
+its own, is asked again before a version is marked; the record goes as soon as the input answers again. To clear a
+record sooner, for example after a short outage of the server, ask an index maintainer to probe your recipe again:
+the index's `probe` workflow takes recipe ids, `apotocki/libacl` for example, and probes those recipes alone in
+seconds. If a host is gone for good, publish a new revision with the new location, or with `mirrors`.
+
 By publishing you agree to the index's [terms](https://github.com/otok-dev/index/blob/main/CONTRIBUTING.md): the
 entries are public domain (CC0), and the index may fetch, keep and show your recipe's files.

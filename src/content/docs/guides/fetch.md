@@ -65,3 +65,8 @@ otok reads the recipes of the public index from `https://otok-dev.github.io/inde
 index from a copy: an HTTPS copy of its view, a directory holding one, or a checkout of the index repository. To use
 another index instead, set `index`; to add an index of your organization to a project, see `[indexes]` in the
 [`otok.toml` reference](/reference/otok-toml/).
+
+The index checks every week that the inputs of its versions can still be fetched. `otok info <library>` notes a
+version whose inputs went missing (*inputs unavailable since …*), and so does the catalog. Such a version still
+resolves and still builds wherever its inputs are at hand: in the cache, through an `asset-mirror` or after
+`otok fetch` on a machine that reached them in time.
