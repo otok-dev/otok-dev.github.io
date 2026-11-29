@@ -108,6 +108,12 @@ libraries and, on Apple platforms, a module and a privacy manifest. `LZ4`; `Open
 and `BoostJson`, `BoostFilesystem`, … In Xcode you add products; in CMake you link `otok::<product>`,
 or the names the library has in CMake (`ZLIB::ZLIB`), which link the products.
 
+### Tree
+
+What a library gives consumers instead of products when its own installation is its interface: Qt's `bin/`, `lib/`,
+`include/`, `plugins/` and CMake API, laid out as its build installs them, in `Otok/<group>/<arch>/`. The trees of a
+group (Qt's modules) are laid over each other there. [Libraries with their own installation](/guides/trees/).
+
 ### Option
 
 A choice a recipe offers, of a type it declares: a boolean (`no-deprecated`), a number, a string, one of some values

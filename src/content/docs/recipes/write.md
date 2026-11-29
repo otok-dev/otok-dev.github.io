@@ -197,6 +197,21 @@ export = true
 
 Static libraries on Linux are built with `-fPIC`, so that they can be linked into a shared object.
 
+When a static library ends up inside two dynamic libraries of an output, or inside one and in the project's `[deps]`,
+the consumer gets its code twice, and otok warns of it ([Static or dynamic](/guides/options/#static-or-dynamic)): two
+copies of OpenSSL each have their own initialization and error queue. A library that keeps no global state that
+changes after it is loaded, whose tables are constant and whose objects the caller makes and frees, says so in its
+recipe, and its copies are not reported (otok 0.7.0 and later):
+
+```toml
+[recipe]
+# …
+independent-copies = true
+```
+
+zlib, libpng, libjpeg, PCRE2, Brotli, zstd, LZ4, XZ, FreeType and HarfBuzz are such libraries; OpenSSL, SQLite (two
+copies on one database file break each other's locks), libxml2, curl, protobuf, Abseil and ICU are not.
+
 ## CMake names
 
 CMake projects find cJSON as its own build installs it: `find_package(cJSON)`, which sets `CJSON_INCLUDE_DIRS` and
@@ -367,7 +382,8 @@ Android and Windows see only the libraries of the NDK, or of the CRT and the Win
 - the system's C or C++ runtime: `libc.so.6`, `libm.so.6`, `libstdc++.so.6` and the like on Linux, everything in
   `/usr/lib/` and `/System/` on Apple platforms;
 - a library of the same build or of a dependency, direct or not;
-- a library named in `link`: `z` allows `libz.so.1`.
+- a library named in `link`: `z` allows `libz.so.1`;
+- a library of the pkg-config modules of `[system]` (below).
 
 Anything else fails the build with a message like `… loads 'libpng16.so.16', which is neither its slice's, nor a
 dependency's, nor the system's`. The build found a library installed on the build machine, which the machines running
@@ -375,6 +391,34 @@ your output may lack, or have in another version. Make it a dependency with a re
 the feature that wants it off. Name a library in `link` only when it is an interface of the system itself, one the
 program must use as the machine has it, such as `pam` or `crypt`: what `link` names comes from the machines, in
 versions no lock records.
+
+### What a build takes of the system
+
+A build for Linux sees nothing of the machine through pkg-config, and finds no library of it unless the recipe says
+so. A library that must use interfaces of the system, the window system, OpenGL, fontconfig, CUPS, names their
+pkg-config modules in `[system]`, with the packages that give them on the distributions you know (otok 0.7.0 and
+later):
+
+```toml
+[system]
+pkg-config = ["xcb", "xkbcommon-x11", "fontconfig", "gl", { module = "cups", when = { option = "print" } }]
+packages = { debian = ["libxcb1-dev", "libxkbcommon-x11-dev", "libfontconfig-dev", "libgl-dev", "libcups2-dev"],
+    fedora = ["libxcb-devel", "libxkbcommon-x11-devel", "fontconfig-devel", "mesa-libGL-devel", "cups-devel"] }
+```
+
+Before each build otok asks the machine's pkg-config for them. A missing one fails at once, naming the modules and,
+for the distribution of `/etc/os-release` (or one its `ID_LIKE` names), the packages:
+
+```text
+error: qtbase 6.12.0: the build machine lacks the pkg-config modules xcb-cursor, cups of [system] (recipe-toml.md 3.3);
+on ubuntu (debian): libxcb1-dev libxcb-cursor-dev …
+```
+
+The build's pkg-config then finds these modules and those they require, and nothing else of the machine; their
+versions are in the key of the slice, so a build against other versions of the system's libraries is another build,
+also in a shared build cache; and the libraries of their `Libs` pass the check above. `[system]` is for `linux`
+recipes only. The libraries of `[system]` come from the machines your output runs on, in whatever versions they have:
+name only interfaces every such machine has.
 
 ## Tools
 
@@ -413,7 +457,53 @@ link = { libraries = [{ library = "crypt", when = { option = "crypt" } }] }
 ```
 
 The build machine needs the library's headers (`libcrypt-dev`), since otok does not install packages of the system; a
-recipe whose build goes on without the library when it finds none should check that it found it, and fail otherwise.
+recipe whose build goes on without the library when it finds none should check that it found it, and fail otherwise,
+or name its pkg-config module in `[system]` ([What a build takes of the system](#what-a-build-takes-of-the-system)),
+which otok checks before the build.
+
+## Libraries with their own installation
+
+A library whose consumers use its own installation rather than products says `consumer = "tree"`: its CMake package
+is an API, or it finds programs and plugins from where it is installed
+([Libraries with their own installation](/guides/trees/); otok 0.7.0 and later, `linux` and `windows`). Such a recipe
+has no `[[product]]` and no `[cmake]`; its `build` installs the library into `slice.prefix` and returns that directory
+as `tree`. qtbase's recipe is the example here:
+
+```toml
+[recipe]
+# …
+linkage = ["dynamic"]
+consumer = "tree"
+tree-group = "Qt"
+```
+
+```lua
+function build(slice, options, deps)
+    otok.cmake{ defines = { QT_BUILD_EXAMPLES = false, QT_BUILD_TESTS = false } }
+    return { tree = slice.prefix }
+end
+```
+
+- **Groups.** The trees of the libraries of one `tree-group` (the library's name by default) are laid over each other
+  in `<output>/<group>/`, for libraries whose modules install into one prefix. A module is a recipe of its own that
+  depends on the base library, finds its tree through `CMAKE_PREFIX_PATH` as any dependency, and installs only its own
+  files: qtsvg over qtbase. One path in two trees with other contents is an error.
+- **What otok checks.** Every binary of the tree as it checks returned libraries ([What a build may
+  load](#what-a-build-may-load)), and every text file: one naming the work directory or otok's cache fails the build,
+  since the tree is moved once built. An installation that writes its build prefix into its files is rewritten by the
+  recipe (qtbase's does it for a few CMake, qmake and script files). The system libraries the tree loads come from
+  `[system]` ([What a build takes of the system](#what-a-build-takes-of-the-system)), or from `[tree] link =
+  { libraries = [...] }` for one without a pkg-config module.
+- **CMake packages.** otok lists the packages of the tree (`lib/cmake/<name>/`, `share/cmake/<name>/`) when it packages
+  it, and the provider answers them from the tree.
+- **Windows: both configurations in one slice.** A library that names its debug files apart and records both
+  configurations in its CMake files, as Qt does (`Qt6Cored.dll`), is built for a project of `debug` and `release` in
+  one slice of both: `slice.configuration` is nil and `slice.configurations` is `{ "release", "debug" }`, `otok.cmake`
+  builds once with Ninja Multi-Config and installs each configuration, and `deps.<library>.configurations.debug` and
+  `.release` give each dependency's slices. A dependency found through `CMAKE_PREFIX_PATH` is its release build; a
+  recipe that must link the debug one in the debug configuration makes imported targets of both, as
+  [qtbase's recipe](https://github.com/otok-dev/recipes/tree/main/recipes/qtbase/6.12) does. On Linux each
+  configuration is a slice and a tree of its own.
 
 ## Other targets
 

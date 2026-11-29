@@ -2,7 +2,7 @@
 title: Coding agents
 description: Let Claude Code, Codex, Cursor and other coding agents add, build and update libraries with otok.
 sidebar:
-  order: 10
+  order: 11
 ---
 
 A coding agent drives otok as you would, from the terminal: it finds a recipe, writes `otok.toml`, runs

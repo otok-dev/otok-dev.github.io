@@ -106,6 +106,10 @@ the other. otok counts the copies:
 - a library you chose static (`linkage = "static"` in its `[deps]` table, or asked for by a recipe) with two copies or
   more is a warning: you said so.
 
+Libraries without global state that changes, such as zlib or libpng, are not counted: their recipes say that copies do
+not disturb each other (`independent-copies`, otok 0.7.0 and later), and Qt's modules each hold one, as Qt's own
+build does with the copies it bundles.
+
 The error names the ways out: `linkage = "static"` for the library to take the copies; `linkage = "static"` for the
 dynamic libraries holding it, so that none is inside them; or the library out of `[deps]` if you name it only for its
 version or flags. A dynamic library that is no dependency of your project is set in a profile (below).

@@ -109,6 +109,10 @@ table says `linkage = "dynamic"`, or `[deps.<library>] linkage = "dynamic"` for 
   list the products in `<OtokProducts>LZ4</OtokProducts>`.
 - **Android (Gradle + CMake)**: the CMake way above from the module's `CMakeLists.txt`; otok's file packs the shared
   objects.
+- **Qt** (`apotocki/qtbase`, `apotocki/qtsvg`; Windows and Linux, otok 0.7.0 or later) is no product: it comes as its own
+  installation in `Otok/Qt/<arch>/`. Configure with the provider and use Qt's CMake as usual
+  (`find_package(Qt6 COMPONENTS Widgets)`, `qt_add_executable`); ship with `windeployqt` of that tree or
+  `qt_generate_deploy_app_script`, which copy the plugins (`otok_copy_runtime_dlls` does not).
 
 `otok metadata` prints the whole project as JSON (always JSON): targets, outputs, every package with its version,
 options, linkage and products.
@@ -121,6 +125,8 @@ options, linkage and products.
   or later on: `otok log <library> --list --format json` → `logs[]`, newest first, with `file`, `failed`, `slice`; read
   the newest `file` with `failed: true`.
   `otok log <library>` prints the newest log itself.
+- "the build machine lacks the pkg-config modules … of [system]" (Linux): the machine needs development packages of
+  the system; the message names those of its distribution. Installing them takes the user's `sudo`: ask.
 - `otok install -v` shows the commands each build runs; `--keep-build-dirs` keeps the whole work directory of a failed
   build in the cache.
 - Option conflicts ("two libraries ask for different values"): `otok why <library> --format json` →

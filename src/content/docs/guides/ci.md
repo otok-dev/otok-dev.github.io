@@ -151,6 +151,14 @@ AppArmor profile of its own):
 Where `bwrap` cannot make its namespaces, inside most Docker containers, otok stops before the first build and says
 so; there the container is the isolation, and `OTOK_SANDBOX=0` (or `--no-sandbox`) builds without the sandbox.
 
+A library that uses interfaces of the system, such as Qt with X11, OpenGL and CUPS, needs their development packages
+on the runner. otok checks them before building and names the missing ones with the packages of the runner's
+distribution, which go into the step that installs bubblewrap:
+
+```yaml
+          sudo apt-get install -y bubblewrap libxcb1-dev libxcb-cursor-dev libxkbcommon-x11-dev libgl-dev libcups2-dev …
+```
+
 ## When a build fails
 
 otok prints the end of the build's log and keeps the whole log in the cache's `failed/` directory. With
