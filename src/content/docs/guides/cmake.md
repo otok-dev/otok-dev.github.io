@@ -124,7 +124,7 @@ cmake = { unofficial-sodium = { targets = { "unofficial-sodium::sodium" = "Sodiu
 Each target links the products named, here `otok::Sodium` (the `[[product]]` names of the recipe); the
 [recipe page](/recipes/write/#cmake-names) describes the keys. A target name may hold one group of braces,
 `"ZLIB::{ZLIB,ZLIBSTATIC}"`, for several targets at once, or a star, `"absl::*"`, for every target of that namespace
-the library's own build exports.
+the library's own build exports. Component names take braces too, `"{core,calib}"`, but no star.
 
 `cmake = false` gives no package for the library: for two libraries whose recipes give the same package name, which is
 an error when the output is written, or for a project that finds that library its own way.

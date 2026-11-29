@@ -221,9 +221,24 @@ usual cases:
 | `"absl::*"` | every target of the form that the library's own build exports, read from its installed CMake files when it is packaged: for libraries with many targets, such as Abseil's two hundred |
 
 A pattern takes every target of its namespace, also those a library defines over its own dependencies
-(`CURL::OpenSSL_Crypto` of curl's package): such libraries list their targets. `components` gives the components of
-`find_package(<package> COMPONENTS …)` by the products each needs, and `variables` adds variables: a product name for
-its link items, `{ include = "<product>" }` for its include directories.
+(`CURL::OpenSSL_Crypto` of curl's package): such libraries list their targets.
+
+`components` gives the components of `find_package(<package> COMPONENTS …)` by the products each needs. A key is a
+component's name, or one group of braces with its alternatives, each a component of its own, as the keys of `targets`
+take them; components have no namespace, so the braces may stand anywhere in the name:
+
+```toml
+[cmake.OpenCV]
+targets = { "OpenCV::OpenCV" = "OpenCV" }
+
+[cmake.OpenCV.components]
+"{core,calib,dnn,imgproc,world}" = "OpenCV"
+"{SSL,Crypto}" = "OpenSSL"
+```
+
+There is no star for components: a package's components are the ones its find module asks for, so a pattern would
+accept names the library does not have. `variables` adds variables: a product name for its link items,
+`{ include = "<product>" }` for its include directories.
 
 A library known under two names, CMake's find module's and its own config's (`JPEG` and `libjpeg-turbo`), has a table
 for each. The names are data about the library, the same in every variant of the recipe; a project can replace them
