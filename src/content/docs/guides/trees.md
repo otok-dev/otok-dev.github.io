@@ -1,6 +1,6 @@
 ---
 title: Libraries with their own installation
-description: Libraries whose own installation is their interface, such as Qt, with its CMake API, plugins and deployment tools, on Windows and Linux.
+description: Libraries whose own installation is their interface, such as Qt, with its CMake API, plugins and deployment tools, on Windows, Linux and macOS.
 sidebar:
   order: 10
 ---
@@ -9,8 +9,8 @@ Most libraries reach your project as products: headers and binaries in otok's la
 or the names of `find_package`. Some libraries cannot be used that way, because their installation itself is what their
 users work with: a CMake package that is an API rather than a list of targets, programs and plugins found at run time
 from where the library is. Such a library comes as its own installed tree, laid out as its build installed it, and your
-project uses it as it would use an installation of that library on the machine (otok 0.7.0 and later; Windows and
-Linux).
+project uses it as it would use an installation of that library on the machine (otok 0.7.0 and later; Windows, Linux
+and macOS).
 
 Qt is the first library delivered this way, and the example of this page. Its CMake package gives `qt_add_executable`,
 `qt_add_resources`, AUTOMOC through `Qt6::moc` and `qt_generate_deploy_app_script`, and Qt loads its plugins at run time
@@ -76,8 +76,10 @@ Otok/
   …
 ```
 
-The group's name comes from the recipes (`Qt`). One path in two trees of a group with other contents is an error when
-the output is written. `Acknowledgements.md` lists the trees with their licenses, and `otok metadata` gives each
+The group's name comes from the recipes (`Qt`). On macOS a tree is named after the platform and the architecture,
+`Otok/Qt/macosx-arm64/`, one architecture each: the provider takes the one of `CMAKE_OSX_ARCHITECTURES`, or of the
+machine when it is not set, and refuses a universal build (`arm64;x86_64`). One path in two trees of a group with other
+contents is an error when the output is written. `Acknowledgements.md` lists the trees with their licenses, and `otok metadata` gives each
 output's `tree` (its group and trees) beside `dir`.
 
 ## Configurations
@@ -85,14 +87,18 @@ output's `tree` (its group and trees) beside `dir`.
 A tree holds what the library's build makes of each configuration. On Windows a project of `debug` and `release` gets
 one tree of both when the library names its debug files apart: Qt's debug libraries have the suffix `d`
 (`Qt6Cored.dll`), and Visual Studio's generator links them in Debug and the release ones in Release. On Linux each
-configuration is a tree of its own, `x86_64` and `x86_64-debug`, which the provider chooses by `CMAKE_BUILD_TYPE`.
+configuration is a tree of its own, `x86_64` and `x86_64-debug`, which the provider chooses by `CMAKE_BUILD_TYPE`. On
+macOS a project builds one configuration, as for every library of `[apple]`.
 
 ## Options and dependencies
 
 A tree's recipe has options and dependencies as any recipe, and its dependencies come from otok's recipes: Qt's are
 built dynamic, with zlib, libpng, libjpeg-turbo, HarfBuzz, PCRE2, Brotli and zstd from otok's recipes, static inside
 Qt's libraries instead of the copies Qt bundles; on Windows FreeType too, on Linux OpenSSL inside the TLS plugin
-(Windows uses Schannel). An option adds what not every project wants:
+(Windows uses Schannel). On macOS Qt's libraries are frameworks, fonts come from Core Text, collation from Core
+Foundation, zlib from the SDK, and TLS from OpenSSL inside its plugin, the default backend, with Secure Transport
+beside it, and no Vulkan (Qt takes it from MoltenVK there); Qt 6.12 needs `deployment = { macos = "14.4" }` or later, and its recipe says so when the project's is lower.
+An option adds what not every project wants:
 
 ```toml
 [deps.qtbase]
@@ -107,11 +113,12 @@ options = { icu = true }   # Linux: ICU inside QtCore (about 30 MB), collation b
 
 A library of a tree finds its parts from where its libraries are, so a program run from the build tree works once
 they are found: on Windows put the tree's `bin` (`Otok\Qt\x86_64\bin`) in `PATH`, or copy what deployment copies; on
-Linux CMake's build RPATH already points at the tree.
+Linux and macOS CMake's build RPATH already points at the tree.
 
 Shipping is the library's own: for Qt, `windeployqt` of the tree (`Otok\Qt\x86_64\bin\windeployqt.exe app.exe`)
-copies the DLLs and the plugins your program needs, and `qt_generate_deploy_app_script` does it from CMake on both
-systems. otok's `otok_copy_runtime_dlls` copies DLLs, not plugins: a Qt program without `platforms/` beside it does not
+copies the DLLs and the plugins your program needs, `macdeployqt` (`Otok/Qt/macosx-arm64/bin/macdeployqt app.app`)
+copies the frameworks and plugins into the bundle, and `qt_generate_deploy_app_script` does it from CMake on every
+system. otok signs nothing of a tree: sign the bundle as you sign your app. otok's `otok_copy_runtime_dlls` copies DLLs, not plugins: a Qt program without `platforms/` beside it does not
 start.
 
 ## Interfaces of the system
@@ -131,10 +138,30 @@ not always installed). Their versions are part of what otok builds against, so a
 keeps builds against different system libraries apart. This is not particular to trees: any Linux recipe may take
 interfaces of the system ([What a build takes of the system](/recipes/write/#what-a-build-takes-of-the-system)).
 
+## Without CMake
+
+The tree is an installation of the library like any other, so a build that is not CMake uses it as it would use one on
+the machine. Qt's qmake is in the tree and knows where it is:
+
+```sh
+Otok/Qt/x86_64/bin/qmake app.pro
+make                                  # nmake or jom on Windows
+```
+
+qmake runs moc, rcc and uic and links Qt's libraries. Qt's Vulkan headers are a library of otok of their own
+(`Otok/vulkan-headers/include`): a qmake project using `QVulkanInstance` adds it to `INCLUDEPATH`, as it adds the Vulkan
+SDK with Qt's own installer. Another build system takes the headers and libraries of the tree and runs moc, rcc and
+uic of its `libexec/` (Windows: `bin\`) itself, as it would with any Qt; Xcode and Visual Studio projects usually come
+from CMake (its Xcode and Visual Studio generators) for that reason. otok's `Package.swift` and `otok.props` hold no
+trees.
+
 ## Limits
 
-Trees are built for Windows (with MSVC) and Linux. Apple platforms and Android wait: an XCFramework or a SwiftPM
-package does not fit a tree, and a cross build of Qt needs Qt's tools built for the build machine. A library of
+Trees are built for Windows (with MSVC), Linux and macOS. Qt's recipes build Windows on x64 and macOS on Apple silicon
+(`arm64`) alone: Qt runs the tools it builds while it builds, so any other architecture is a cross build, which needs
+Qt's tools built for the build machine. iOS, visionOS and Android wait for the same reason, and Qt is static there. A
+universal macOS tree waits too: Qt builds it in one run of both architectures, which otok's slices of one architecture
+each do not give yet. A library of
 products cannot depend on a tree, since its consumers would get the tree's libraries only from the tree's own CMake.
 
 Recipes of such libraries are described in [Writing a recipe](/recipes/write/#libraries-with-their-own-installation).

@@ -464,10 +464,10 @@ which otok checks before the build.
 ## Libraries with their own installation
 
 A library whose consumers use its own installation rather than products says `consumer = "tree"`: its CMake package
-is an API, or it finds programs and plugins from where it is installed
-([Libraries with their own installation](/guides/trees/); otok 0.7.0 and later, `linux` and `windows`). Such a recipe
-has no `[[product]]` and no `[cmake]`; its `build` installs the library into `slice.prefix` and returns that directory
-as `tree`. qtbase's recipe is the example here:
+is an API, or it finds programs and plugins from where it is installed ([Libraries with their own
+installation](/guides/trees/); otok 0.7.0 and later, `linux`, `windows` and `macosx`). Such a recipe has no
+`[[product]]` and no `[cmake]`; its `build` installs the library into `slice.prefix` and returns that directory as
+`tree`. qtbase's recipe is the example here:
 
 ```toml
 [recipe]
@@ -504,6 +504,15 @@ end
   recipe that must link the debug one in the debug configuration makes imported targets of both, as
   [qtbase's recipe](https://github.com/otok-dev/recipes/tree/main/recipes/qtbase/6.12) does. On Linux each
   configuration is a slice and a tree of its own.
+- **macOS: a tree per architecture.** Trees of `apple` are for `macosx` alone, one architecture each
+  (`macosx-arm64`), one configuration as every slice of `[apple]`. The tree is what the build installed: frameworks
+  or dylibs as the library makes them, not XCFrameworks, and nothing of it in `Package.swift`; otok signs nothing of
+  it. A library that needs a newer macOS than publication's default deploys says so with `[publish.apple] deployment =
+  { macos = "14.4" }`, and its `build.lua` refuses a project's lower `deployment` with a message naming the version.
+- **Builds that run what they build.** Qt runs the tools it builds while it builds, so a tree of another architecture
+  than the build machine's is a cross build it cannot make alone. Publication builds every architecture the recipe
+  allows: such a recipe keeps `[platforms] architectures` to those its build machines build natively
+  (`architectures = { windows = ["x86_64"] }`), and a project asking for another is refused when it resolves.
 
 ## Other targets
 

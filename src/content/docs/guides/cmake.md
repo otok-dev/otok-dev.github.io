@@ -99,7 +99,8 @@ The provider sees every `find_package` of the project after its first `project()
   `OPENSSL_INCLUDE_DIR`. On Apple platforms the headers are inside the XCFrameworks, so the include variables are empty
   there: use the targets.
 - **A package of a library's own tree**, such as `Qt6` and the packages Qt finds inside it (`Qt6Core`, `Qt6Widgets`,
-  `Qt6CoreTools`), is taken from that tree in the output, `Otok/Qt/<arch>/`, for the configuration you build
+  `Qt6CoreTools`), is taken from that tree in the output, `Otok/Qt/<arch>/` (`Otok/Qt/macosx-arm64/` on macOS), for
+  the architecture and configuration you build
   ([Libraries with their own installation](/guides/trees/)).
 - **Any other name** is left to CMake's own search. When it is the name of a library of the output whose recipe gives
   no CMake package, CMake warns once that its own search may find another copy of that library on the machine, and

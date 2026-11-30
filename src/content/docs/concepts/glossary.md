@@ -111,7 +111,8 @@ or the names the library has in CMake (`ZLIB::ZLIB`), which link the products.
 ### Tree
 
 What a library gives consumers instead of products when its own installation is its interface: Qt's `bin/`, `lib/`,
-`include/`, `plugins/` and CMake API, laid out as its build installs them, in `Otok/<group>/<arch>/`. The trees of a
+`include/`, `plugins/` and CMake API, laid out as its build installs them, in `Otok/<group>/<arch>/`
+(`Otok/Qt/macosx-arm64/` on macOS). The trees of a
 group (Qt's modules) are laid over each other there. [Libraries with their own installation](/guides/trees/).
 
 ### Option
