@@ -106,7 +106,8 @@ end
 the slice's flags for C and C++, and for Objective-C and assembly too, so a recipe passes no `CMAKE_OBJC_FLAGS` or
 `CMAKE_ASM_FLAGS` of its own), installs into `slice.prefix` with Ninja, and passes `BUILD_SHARED_LIBS` from the linkage the project asked for. The
 other helpers are `otok.meson`, `otok.autotools`, `otok.make` and `otok.b2`; `otok.run` runs any program, and
-`otok.copy`, `otok.write` and friends work on files inside the build's directories.
+`otok.copy`, `otok.write` and friends work on files inside the build's directories; `otok.decompress` unpacks a `*.xz`
+file of the recipe, such as a generated source too large to keep in it as it is.
 
 Leave parallelism to the helpers: otok shares the machine's `jobs` among all the slices building at once, through a
 jobserver that Make and Ninja take compile jobs from, and through its own launcher for `b2`'s compilers. A tool without

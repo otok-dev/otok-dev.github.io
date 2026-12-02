@@ -101,7 +101,9 @@ The recipes of `apotocki/…` are in [otok-dev/recipes](https://github.com/otok-
 ## The rules a recipe follows
 
 - **Text only.** A recipe directory holds UTF-8 text (at most 256 files, 1 MiB). Anything binary comes with the source
-  or as a resource with a URL and a hash; a prebuilt library cannot hide in a recipe.
+  or as a resource with a URL and a hash; a prebuilt library cannot hide in a recipe. A large generated text may come
+  compressed as a `*.xz` file, which the build unpacks with `otok.decompress` and which is checked and shown on the
+  catalog page unpacked (at most 16 MiB unpacked in all).
 - **Pinned inputs.** The source is a git commit or an archive with its sha256; so is every resource.
 - **Declared tools.** Every program that shapes the output (CMake, Ninja, Perl, make…) is declared in `[toolchains]`,
   with a recipe that builds it, so it is part of the build's identity.
