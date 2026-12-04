@@ -198,6 +198,21 @@ export = true
 
 Static libraries on Linux are built with `-fPIC`, so that they can be linked into a shared object.
 
+### Dependencies of a tool
+
+A tool recipe's dependencies, and those of every recipe built for a tool, are built static, so that the program needs
+nothing beside it. A dependency whose recipe builds only dynamic libraries, such as Tcl/Tk for Python's `tkinter`, is
+asked for dynamic in the table of the recipe that needs it (otok 0.7.6 and later); without that, resolution fails. The
+build then finds a dynamic library in `deps.<library>` (`deps.tcl-tk.linkage == "dynamic"`) and puts it where the
+program finds it, beside it in `slice.prefix`:
+
+```toml
+[deps.tcl-tk]
+version = "~> 8.6"
+default-recipe = "apotocki/tcl-tk"
+linkage = "dynamic"
+```
+
 When a static library ends up inside two dynamic libraries of an output, or inside one and in the project's `[deps]`,
 the consumer gets its code twice, and otok warns of it ([Static or dynamic](/guides/options/#static-or-dynamic)): two
 copies of OpenSSL each have their own initialization and error queue. A library that keeps no global state that

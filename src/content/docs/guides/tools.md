@@ -133,7 +133,9 @@ library's alone. It names the same `recipe`, and its `version` must allow the on
   recipes build with.
 - **Nothing beside it.** Tools are built static and in release, so `Otok/tools/<library>/` needs nothing but the
   system's own libraries, and those of the system its recipe names in `[tool] link`, such as `libcrypt.so.1` of nginx
-  with its option `crypt` ([What a build may load](/recipes/write/#what-a-build-may-load)). It holds whatever the
+  with its option `crypt` ([What a build may load](/recipes/write/#what-a-build-may-load)). A dependency asked for
+  dynamic (`linkage`, otok 0.7.6 and later), such as Tcl/Tk of Python with its option `tkinter`, is put beside the
+  program by its recipe. It holds whatever the
   recipe installs, not only `bin/` and not only the programs listed in `deliver`; the files of the consumer name those
   listed.
 - **Up to date.** A tool is copied again only when it changed. One that is no longer delivered is removed, and

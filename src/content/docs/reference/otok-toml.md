@@ -83,6 +83,10 @@ Chooses the recipe, version and options of a tool the recipes build with (CMake,
 `version`, `prerelease`, `options`, `source`, flags and standards, as in `[deps]`. A tool no recipe uses is a warning,
 unless the project delivers it.
 
+The libraries of tools are built static. `linkage = "dynamic"` builds one dynamic instead, for every tool that uses it
+(otok 0.7.6 and later); a recipe may ask for it too, and a library whose recipe builds only dynamic libraries, such as
+Tcl/Tk, cannot be a tool's dependency unless someone does.
+
 `deliver` gives a tool to your own build (a code generator, a compiler of your scripts): otok builds it for the machine
 though no recipe uses it, locks it, and copies it into `Otok/tools/<library>/` after the libraries, with
 `otok-tools.cmake` (`Otok_TOOL_<program>`), `otok-tools.props` (`$(OtokTool_<program>)`) and `otok-tools.toml` naming
@@ -103,7 +107,7 @@ standard their recipes allow, as the libraries of a target do.
 
 Changes chosen with `--profile <name>`: the target tables' `platforms`, `architectures`, `deployment`, flags,
 `configurations`, `linkage` and standards; `deps.<library>` `options`, `platforms`, flags and `linkage` (for a library
-not in `[deps]`, a dependency of a dependency, `linkage` alone); `tool-deps.<library>` `options` and flags. See
+not in `[deps]`, a dependency of a dependency, `linkage` alone); `tool-deps.<library>` `options`, flags and `linkage`. See
 [Profiles](/guides/options/#profiles).
 
 ## `[policy]`
