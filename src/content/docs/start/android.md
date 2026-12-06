@@ -38,11 +38,11 @@ otok install
 
 ```text
 otok.lock created:
-  added lz4 1.11.0 (r1)
+  added lz4 1.11.1 (r4)
   ...
 toolchain of 'android': Android NDK 30.0.16248370 at '…/ndk/30.0.16248370'
 ...
-packaging lz4 1.11.0 for android
+packaging lz4 1.11.1 for android
 output 'Otok': 1 copied, 0 unchanged, 0 removed
 ```
 

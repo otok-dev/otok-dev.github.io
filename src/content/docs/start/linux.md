@@ -33,7 +33,9 @@ version = "~> 1.10"
   runtime, for its architecture. `build-on` says which compiler builds them, `linux/gcc` or `linux/clang`.
 - `configurations` builds both, so that a debug build of your program links libraries with debug information.
 - `[deps.lz4]` asks for the library `lz4`, built by the recipe `apotocki/lz4` of the
-  [public index](https://otok-dev.github.io/index/), at version 1.10 or a later 1.x.
+  [public index](https://otok-dev.github.io/index/), at version 1.10 or a later 1.x. `apotocki` is the publisher:
+  otok's author, whose recipes are kept in [otok-dev/recipes](https://github.com/otok-dev/recipes). Anyone can
+  [publish](/recipes/publish/) recipes under their own name.
 
 ## Install
 
@@ -43,10 +45,10 @@ otok install
 
 ```text
 otok.lock created:
-  added lz4 1.11.1 (r1)
-  tool added cmake 4.4.5 (r2)
-  tool added ninja 1.13.2 (r1)
-  tool added python 3.14.10 (r2)
+  added lz4 1.11.1 (r3)
+  tool added cmake 4.5.1 (r2)
+  tool added make 4.4.1 (r2)
+  tool added ninja 1.13.2 (r3)
 ...
 toolchain of 'linux': gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0
 ...
@@ -57,8 +59,9 @@ output 'Otok': 1 copied, 0 unchanged, 0 removed
 
 otok chose the newest version the constraint allows, wrote it into `otok.lock`, fetched the sources, and built
 LZ4 with the CMake and Ninja of their own recipes, which it built or downloaded first. Every build runs in a sandbox
-without network, which sees the system read-only and writes only its own directory. The first run takes a while; the
-next ones, in this project or any other, take the builds from the cache.
+without network, which sees the system read-only and writes only its own directory. The first run takes a while
+([how long](/concepts/how-it-works/#how-long-it-takes)); the next ones, in this project or any other, take the builds
+from the cache.
 
 Commit `otok.toml` and `otok.lock`. The lock pins every version, recipe and source by its hash, so another machine
 running `otok install` builds exactly the same libraries. `Otok/` is generated: add it to `.gitignore`.

@@ -76,8 +76,8 @@ CI build the same libraries.
    ```text
    $ otok install
    otok.lock created:
-     added lz4@android 1.11.1 (r3)
-     added lz4@apple 1.11.1 (r2)
+     added lz4@android 1.11.1 (r4)
+     added lz4@apple 1.11.1 (r3)
      ...
    note: not building for 'windows': this project builds 'windows' in windows/msvc; this machine is macos-arm64
    note: not building for 'linux': this project builds 'linux' in linux/gcc; this machine is macos-arm64
@@ -244,7 +244,7 @@ Step by step for each target: [Apple platforms](/start/apple/), [Android](/start
   </Card>
 </CardGrid>
 
-<LinkCard title="How otok compares" href="/why/#otok-and-other-tools" description="With vcpkg, Conan, CocoaPods and SwiftPM, including what otok does not have yet." />
+<LinkCard title="How otok compares" href="/why/#otok-and-other-tools" description="With vcpkg, Conan, xrepo, Nix, Bazel, CocoaPods and SwiftPM, including what otok does not have yet." />
 
 ## Project status
 
@@ -259,9 +259,9 @@ Step by step for each target: [Apple platforms](/start/apple/), [Android](/start
   `recipe.toml` and a short `build.lua` ([Writing a recipe](/recipes/write/)).
 - **Examples:** [otok-dev/examples](https://github.com/otok-dev/examples) has a project per library, built and used
   on every target it supports.
-- **Known limitations:** the first install builds everything from source and takes a while; later ones take the
-  builds from the cache, which a team can [share](/guides/cache/). On Linux, libraries are built against the C
-  library of the machine that builds them: build on the oldest distribution you support. Some Windows builds make
-  symbolic links, which need Developer Mode.
+- **Known limitations:** the first install builds everything from source: seconds for a small library, minutes for
+  OpenSSL or Boost, longer for the largest ([how long it takes](/concepts/how-it-works/#how-long-it-takes)); later
+  ones take the builds from the cache, which a team can [share](/guides/cache/). On Linux, libraries are built against
+  the C library of the machine that builds them: build on the oldest distribution you support.
 - **Source and issues:** [github.com/otok-dev/otok](https://github.com/otok-dev/otok): the source, the
   [releases](https://github.com/otok-dev/otok/releases) and the [issues](https://github.com/otok-dev/otok/issues).

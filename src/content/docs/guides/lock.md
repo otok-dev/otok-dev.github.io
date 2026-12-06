@@ -31,7 +31,7 @@ After narrowing `version = "~> 1.10"` to `"~> 1.10.0"`:
 ```text
 $ otok install
 otok.lock updated:
-  lz4: 1.11.0 (r1) -> 1.10.0 (r1)
+  lz4: 1.11.1 (r4) -> 1.10.0 (r4)
 ```
 
 Widening the constraint back changes nothing: 1.10.0 still satisfies it, and `install` keeps it. To move to the newest
@@ -40,17 +40,18 @@ versions the constraints allow, use `update`, for everything or for some librari
 ```text
 $ otok update lz4
 otok.lock updated:
-  lz4: 1.10.0 (r1) -> 1.11.0 (r1)
+  lz4: 1.10.0 (r4) -> 1.11.1 (r4)
 ```
 
 `otok outdated` shows what `update` would choose and the newest version the recipe has, constraints aside:
 
 ```text
 $ otok outdated
-library              current       compatible    latest        recipe
-lz4                  1.11.0 (r1)   1.11.0 (r1)   1.11.0 (r1)   apotocki/lz4
-tool cmake@4.4.5     4.4.5 (r1)    4.4.5 (r1)    4.4.5 (r1)    apotocki/cmake
-...
+library     current      compatible   latest       recipe
+lz4         1.11.1 (r4)  1.11.1 (r4)  1.11.1 (r4)  apotocki/lz4
+tool cmake  4.5.1 (r1)   4.5.1 (r1)   4.5.1 (r1)   apotocki/cmake
+tool ninja  1.13.2 (r4)  1.13.2 (r4)  1.13.2 (r4)  apotocki/ninja
+everything is up to date
 ```
 
 ## Looking at the graph
@@ -60,7 +61,7 @@ that differ from the defaults. `otok why <library>` says who asked for a library
 
 ```text
 $ otok why lz4
-lz4 1.11.0 (r1) apotocki/lz4
+lz4 1.11.1 (r4) apotocki/lz4
   required by:
     otok.toml: ~> 1.10
   platforms: windows
@@ -76,7 +77,7 @@ otok install --locked
 
 ```text
 error: otok.lock is out of date (--locked):
-  lz4: 1.11.0 (r1) -> 1.10.0 (r1)
+  lz4: 1.11.1 (r4) -> 1.10.0 (r4)
 run 'otok install' to update it
 ```
 
@@ -92,7 +93,7 @@ advisory, a withdrawn version or a refused license:
 
 ```text
 $ otok audit
-otok.lock: 4 packages, nothing to report
+otok.lock: 3 packages, nothing to report
 ```
 
 ## Systems

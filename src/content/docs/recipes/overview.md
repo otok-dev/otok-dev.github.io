@@ -22,8 +22,8 @@ lz4/1.11/apple/
 api = 1
 library = "lz4"
 name = "lz4"
-version = "1.11.0"
-revision = 1
+version = "1.11.1"
+revision = 3
 license = "BSD-2-Clause"
 license-files = ["lib/LICENSE"]
 homepage = "https://lz4.org"
@@ -33,8 +33,8 @@ linkage = ["static"]
 
 [source]
 git = "https://github.com/lz4/lz4"
-commit = "c72c7c0ec132ad2ce2fe9fad7b0c728d9faee2fc"
-tag = "v1.11.0"
+commit = "aa4647fad575d01a874aaaadcdbe8e6a40e072f5"
+tag = "v1.11.1"
 
 [platforms]
 supported = ["ios", "iossim", "macosx", "catalyst", "tvos", "tvossim", "watchos", "watchossim", "xros", "xrossim"]
@@ -95,8 +95,8 @@ from a machine that can build it.
 | `recipe = { path = "recipes/lz4" }` | from a directory, as it is on disk: for writing and testing a recipe |
 
 The index does not hold recipes: an entry names a commit and a directory of the publisher's repository, and its hash.
-The recipes of `apotocki/…` are in [otok-dev/recipes](https://github.com/otok-dev/recipes); every one is shown on its
-[catalog](https://otok-dev.github.io/index/) page, with the differences between its versions.
+The recipes of `apotocki/…`, otok's author, are in [otok-dev/recipes](https://github.com/otok-dev/recipes); every one is
+shown on its [catalog](https://otok-dev.github.io/index/) page, with the differences between its versions.
 
 ## The rules a recipe follows
 

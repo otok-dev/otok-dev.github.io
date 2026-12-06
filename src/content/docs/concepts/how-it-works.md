@@ -52,6 +52,21 @@ built again, by this project or any other.
 A header-only library, or Boost without its compiled libraries, is built once per target instead: its headers are the
 same everywhere, so one slice without a compiler, `headers`, serves every platform, architecture and configuration.
 
+### How long it takes
+
+The first install builds everything from source, and how long that takes depends on the libraries and on the machine.
+As a rough guide: small C libraries such as LZ4, zlib or libpng take seconds per slice; OpenSSL, ICU and Boost with
+its compiled libraries take minutes; the largest, such as Qt, Skia or FFmpeg with many codecs, take much longer, up to
+an hour or more on a machine with few cores. A library is built once for every platform, architecture and
+configuration you ship (iOS, its simulator and macOS make five slices), and the slices build side by side as far as
+the machine's cores go. The tools that build the libraries, CMake, Ninja and make, come first and take a minute or
+less. For a sense of scale: on a four-core Linux machine with an empty cache, the [first Linux project](/start/linux/)
+takes under a minute, half of it for the tools and ten seconds for LZ4's two slices.
+
+That cost is paid once. A slice already in the cache is not built again, by this project or any other on the machine,
+and a team can [share the cache](/guides/cache/) so that a library one machine or CI has built is not built by the
+others.
+
 ## 4. Package
 
 The slices of a library are combined into what its target delivers:

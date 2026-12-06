@@ -5,7 +5,7 @@ sidebar:
   order: 6
 ---
 
-CocoaPods' central repository of podspecs, trunk, becomes read-only on December 2, 2026
+CocoaPods' central repository of podspecs, trunk, has been read-only since December 2, 2026
 ([announcement](https://blog.cocoapods.org/CocoaPods-Specs-Repo/)). Existing builds keep working, but libraries
 published through trunk get no more updates. For Swift and Objective-C libraries the way forward is Swift Package
 Manager, which Xcode has built in. For native libraries, those written in C and C++ such as OpenSSL, Boost, ICU or

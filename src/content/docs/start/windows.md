@@ -30,7 +30,9 @@ version = "~> 1.10"
   are built, here Visual Studio's own compiler (`windows/clang-cl` would use clang-cl with Visual Studio's runtime).
 - `configurations` builds both: a debug program must link libraries built against the debug CRT (`/MDd`).
 - `[deps.lz4]` asks for the library `lz4`, built by the recipe `apotocki/lz4` of the
-  [public index](https://otok-dev.github.io/index/), at version 1.10 or a later 1.x.
+  [public index](https://otok-dev.github.io/index/), at version 1.10 or a later 1.x. `apotocki` is the publisher:
+  otok's author, whose recipes are kept in [otok-dev/recipes](https://github.com/otok-dev/recipes). Anyone can
+  [publish](/recipes/publish/) recipes under their own name.
 
 ## Install
 
@@ -40,25 +42,26 @@ otok install
 
 ```text
 otok.lock created:
-  added lz4 1.11.0 (r1)
-  tool added cmake 4.4.5 (r1)
-  tool added ninja 1.13.2 (r1)
-  tool added python 3.14.10 (r1)
-toolchain of 'windows': Visual Studio 18.0 at 'C:\Program Files\Microsoft Visual Studio\18\Community' (MSVC 14.51.36231, Windows SDK 10.0.26100.0)
+  added lz4 1.11.1 (r4)
+  tool added cmake 4.5.1 (r1)
+  tool added ninja 1.13.2 (r4)
+toolchain of 'windows': Visual Studio 18.0 at 'C:\Program Files\Microsoft Visual Studio\18\Community' (MSVC 14.52.37025, Windows SDK 10.0.26100.0)
 ...
 output 'Otok': 1 copied, 0 unchanged, 0 removed
 ```
 
 otok chose the newest version the constraint allows, wrote it into `otok.lock`, fetched the sources, and built
-LZ4 with the CMake and Ninja of their own recipes, which it built first. The first run takes a while; the next
-ones, in this project or any other, take the builds from the cache.
+LZ4 with the CMake and Ninja of their own recipes, which it built or downloaded first. The first run takes a
+while ([how long](/concepts/how-it-works/#how-long-it-takes)); the next ones, in this project or any other, take
+the builds from the cache.
 
 Commit `otok.toml` and `otok.lock`. The lock pins every version, recipe and source by its hash, so another machine
 running `otok install` builds exactly the same libraries. `Otok/` is generated: add it to `.gitignore`.
 
-Some builds make symbolic links, which Windows allows only with Developer Mode on (Settings > System > For
-developers) or to administrators. When a build fails because it was refused one, otok says so after the end of the
-build's log: turn Developer Mode on, or tell the recipe's authors, whose build can copy the file instead.
+Windows allows symbolic links only with Developer Mode on (Settings > System > For developers) or to administrators.
+Recipes are meant to copy files where a library's build would make links, and the recipes of the public index known to
+meet such a build do; if a build still fails because Windows refused it a link, otok says so after the end of the
+build's log. Turn Developer Mode on, and please report the recipe: its build can copy the file instead.
 
 The libraries are in `Otok/`:
 
@@ -111,7 +114,7 @@ build\Debug\hello.exe
 ```
 
 ```text
-LZ4 1.11.0
+LZ4 1.11.1
 ```
 
 `otok::LZ4` brings the headers, the library of the configuration you build (the debug one for Debug) and of your

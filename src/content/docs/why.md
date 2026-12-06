@@ -214,10 +214,28 @@ script in a restricted Lua, and its builds run in a sandbox, where a Conan recip
 account; for Apple platforms otok delivers XCFrameworks in a Swift package. otok has no public binaries: every library
 is built on your machines once, and then comes from the cache, which a team can [share](/guides/cache/).
 
+**xmake and xrepo.** xrepo is the package manager of the xmake build system, usable from other builds too; its
+repository has over a thousand packages, described in Lua, and builds them for many platforms, iOS and Android among
+them, with a lockfile on request. It is at its best in a project built with xmake, where a package is one line of
+`xmake.lua`. otok is no build system: it hands the libraries to the build you have, in the form that build expects,
+XCFrameworks in a Swift package for Xcode as well as CMake and MSBuild files. Its recipes are declarative files with a
+short build script, checked against your project before anything is built, and its builds run in a sandbox, where a
+package's install script runs with the access of your account.
+
+**Nix.** Nix builds everything from source in isolation, pins every input, and serves its huge package set from a
+binary cache: on Linux and macOS, for the software of those systems, nobody pins and isolates more thoroughly, otok
+included. It is made for the systems Nix runs on, though, not for apps: it does not build with Visual Studio for
+Windows, and it does not deliver libraries for iOS or Android in the form Xcode and Gradle take. otok is made for
+that: your app's libraries, for the platforms you ship, with the compilers your app is built with.
+
+**Bazel.** Bazel builds your whole project hermetically from its own build files, third-party libraries included. It
+is a choice of build system for all of your code; otok leaves your build as it is and only supplies its libraries.
+
 **CocoaPods.** CocoaPods serves Apple platforms only. Many pods of native libraries ship binaries their authors built
 once, with the platforms, versions and options they chose. CocoaPods is in
-[maintenance mode](https://blog.cocoapods.org/CocoaPods-Support-Plans), and its trunk accepts no new pods or versions
-from [December 2026](https://blog.cocoapods.org/CocoaPods-Specs-Repo/); the pods published before keep installing.
+[maintenance mode](https://blog.cocoapods.org/CocoaPods-Support-Plans), and its trunk has accepted no new pods or
+versions since [December 2, 2026](https://blog.cocoapods.org/CocoaPods-Specs-Repo/); the pods published before keep
+installing.
 [Coming from CocoaPods](/start/from-cocoapods/) shows what a Podfile becomes.
 
 **Swift Package Manager.** SwiftPM is built into Xcode and is the right tool for Swift packages; otok's output for
