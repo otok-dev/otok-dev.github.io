@@ -13,6 +13,10 @@ otok runs each build of a library in a sandbox, so that this code cannot reach a
 - **no access to your files:** a build reads its source, its recipe, the toolchain and the libraries it depends on, and
   writes only into its own work directory.
 
+The system itself stays readable, since a build needs its compilers. Programs that recipes build, such as perl, make
+or pkg-config, a build takes from its recipe's toolchains; on macOS and Linux otok warns when it runs the machine's
+instead, and publishing refuses such a recipe ([Programs a build runs](/recipes/write/#programs-a-build-runs)).
+
 The sandbox needs no administrator rights. Each system has its own mechanism:
 
 | System | Mechanism |

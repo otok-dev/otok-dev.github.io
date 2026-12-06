@@ -18,6 +18,9 @@ under your license.
    layout of [otok-dev/recipes](https://github.com/otok-dev/recipes)). Commit and push it: an entry names the commit.
 2. **Make it complete.** Publishing checks more than a build from a directory:
    - every toolchain has a `default-recipe` in the index;
+   - on macOS and Linux, the build runs no program of the machine that the recipe does not declare, such as perl or
+     pkg-config: declare it, or give it as `false` when the build only looks for it
+     ([Programs a build runs](/recipes/write/#programs-a-build-runs));
    - the source, the resources and the mirrors are `https`, and download with their hashes;
    - for Apple platforms, every library that calls an API needing a declared reason has a product with a privacy
      manifest declaring it, and no library defines symbols of Apple's private system libraries.

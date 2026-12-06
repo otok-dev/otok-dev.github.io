@@ -436,6 +436,30 @@ also in a shared build cache; and the libraries of their `Libs` pass the check a
 recipes only. The libraries of `[system]` come from the machines your output runs on, in whatever versions they have:
 name only interfaces every such machine has.
 
+### Programs a build runs
+
+The helpers run only the programs of `[toolchains]`, but the build's own tools run others by name: a configure script
+runs perl and m4, meson runs ninja and pkg-config, GCC runs make for a link with LTO. On macOS and Linux each of
+them finds the toolchain the recipe declares, before anything installed on the machine. When a build runs a program
+of the machine that tool recipes build (perl, python, m4, bison, flex, nasm, make, cmake, ninja, meson, pkg-config,
+autoconf and their kin) without the recipe declaring it, otok says so after the build:
+
+```text
+warning: the build of ffmpeg ran programs of this machine that its recipe does not declare in [toolchains]:
+perl ('/usr/bin/perl'); declare each with the tool recipe that builds it ('default-recipe', recipe-toml.md 13), …
+```
+
+`otok install` warns, and `otok publish` refuses the recipe: the program's version is in no key, so two machines with
+other versions would build differently under one key. Declare the program with the recipe that builds it, or, when
+the build only looks for it and does not need it, say so with `false`; the build then finds none, whatever the machine
+has:
+
+```toml
+[toolchains]
+make = { version = ">= 3.81", default-recipe = "apotocki/make" }
+perl = false  # configure runs 'perl -v' whatever its options; perl makes only the documentation, disabled here
+```
+
 ## Tools
 
 A recipe can also build programs that run on the build machine: a code generator, a compiler. Other recipes then
