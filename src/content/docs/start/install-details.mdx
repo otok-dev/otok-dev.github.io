@@ -68,6 +68,37 @@ so on Alpine they link musl. otok runs every build in [bubblewrap](https://githu
 `bwrap` must be on the `PATH`. Without it otok stops before the first build; `--no-sandbox` (or `sandbox = false` in
 [`config.toml`](/reference/config/)) builds unisolated, in a container that is itself the isolation, for example.
 
+### Ubuntu 24.04 and AppArmor
+
+Ubuntu 24.04 lets a program make user namespaces only when an AppArmor profile allows it, and its `bwrap` has no
+profile, so otok stops before the first build:
+
+```text
+error: builds cannot be isolated on this host: '/usr/bin/bwrap' cannot make a sandbox here (exit code 1: bwrap: loopback: Failed RTM_NEWADDR: Operation not permitted)
+AppArmor restricts unprivileged user namespaces on this system (kernel.apparmor_restrict_unprivileged_userns = 1), ...
+```
+
+Give `bwrap` a profile of its own, as Ubuntu does for the other programs that need namespaces. It stays across
+reboots, and the restriction stays for every other program:
+
+```sh
+sudo tee /etc/apparmor.d/bwrap > /dev/null <<'EOF'
+abi <abi/4.0>,
+include <tunables/global>
+
+profile bwrap /usr/bin/bwrap flags=(unconfined) {
+  userns,
+
+  include if exists <local/bwrap>
+}
+EOF
+sudo apparmor_parser -r /etc/apparmor.d/bwrap
+```
+
+Ubuntu 24.10 and later ship a profile for `bwrap` themselves and need nothing. On a throwaway machine, such as a CI
+runner, `sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0` lifts the restriction for every program until
+the next reboot ([Continuous integration](/guides/ci/#linux)).
+
 ## Build from source
 
 On macOS, Homebrew already does: the formula builds otok from the release's source archive on your Mac. Elsewhere,

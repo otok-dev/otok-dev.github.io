@@ -6,11 +6,15 @@ sidebar:
 ---
 
 This page builds [LZ4](https://lz4.org) for Linux and links it into a small C program. You need otok
-([installed](/start/install/#linux)), a compiler (GCC or Clang), git and bubblewrap, which isolates the builds:
+([installed](/start/install/#linux)), a compiler (GCC or Clang), git, bubblewrap, which isolates the builds, and
+CMake 3.28 or later for the program:
 
 ```sh
-sudo apt install git build-essential bubblewrap
+sudo apt install git build-essential bubblewrap cmake
 ```
+
+On Ubuntu 24.04, give `bwrap` the [AppArmor profile](/start/install-details/#ubuntu-2404-and-apparmor) it needs
+first.
 
 ## Describe the project
 
