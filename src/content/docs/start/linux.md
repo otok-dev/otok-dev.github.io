@@ -7,7 +7,7 @@ sidebar:
 
 This page builds [LZ4](https://lz4.org) for Linux and links it into a small C program. You need otok
 ([installed](/start/install/#linux)), a compiler (GCC or Clang), git, bubblewrap, which isolates the builds, and
-CMake 3.28 or later for the program:
+CMake 3.22 or later for the program:
 
 ```sh
 sudo apt install git build-essential bubblewrap cmake
@@ -103,7 +103,7 @@ int main(void)
 `CMakeLists.txt`:
 
 ```cmake
-cmake_minimum_required(VERSION 3.28)
+cmake_minimum_required(VERSION 3.22)
 project(hello C)
 
 find_package(Otok CONFIG REQUIRED PATHS "${CMAKE_SOURCE_DIR}/Otok" NO_DEFAULT_PATH NO_CMAKE_FIND_ROOT_PATH)

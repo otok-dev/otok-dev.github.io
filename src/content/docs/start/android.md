@@ -66,7 +66,7 @@ Run `otok install` before Gradle builds the app, and again after changing `otok.
 `app/src/main/cpp/CMakeLists.txt`:
 
 ```cmake
-cmake_minimum_required(VERSION 3.28)
+cmake_minimum_required(VERSION 3.22)
 project(hello C)
 
 find_package(Otok CONFIG REQUIRED PATHS "${CMAKE_CURRENT_SOURCE_DIR}/../../../Otok" NO_DEFAULT_PATH NO_CMAKE_FIND_ROOT_PATH)
@@ -89,6 +89,9 @@ android {
 }
 ```
 
+This is Gradle's CMake as it comes, 3.22.1 of the Android SDK, which `otok-config.cmake` takes (otok 0.7.9 and
+later).
+
 `otok::LZ4` brings the headers and the library of the ABI Gradle builds. An ABI the output was not built for is an
 error when CMake configures, with the cure:
 
@@ -107,8 +110,18 @@ android {
             cmake { arguments += "-DCMAKE_PROJECT_TOP_LEVEL_INCLUDES=${file("Otok/otok-provider.cmake").absolutePath}" }
         }
     }
+    externalNativeBuild {
+        cmake {
+            path = file("src/main/cpp/CMakeLists.txt")
+            version = "3.31.6"
+        }
+    }
 }
 ```
+
+The provider needs CMake 3.28 or later, a newer one than Gradle takes by default: `version` names it, any of 3.28 or
+later that the Android SDK has. Gradle installs it the first time (or install it in Android Studio's SDK Manager,
+*SDK Tools*, *CMake*, with *Show Package Details*).
 
 ## Dynamic libraries and the C++ runtime
 

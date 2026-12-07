@@ -64,7 +64,8 @@ headers, libraries of the configuration you build, system libraries and defines,
 architecture and the runtime. So they work the same on every target, the XCFrameworks of Apple platforms included.
 The calls written as `find_package(Otok …)` in the [first project pages](/start/linux/) keep working beside them.
 
-Gradle passes the setting with the other CMake arguments of the app's module, as an absolute path:
+Gradle passes the setting with the other CMake arguments of the app's module, as an absolute path (and needs the
+`version` of a CMake 3.28 or later in `externalNativeBuild`, see [Android](/start/android/#link-it-into-your-native-library)):
 
 ```kotlin
 android {
