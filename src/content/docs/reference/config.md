@@ -16,6 +16,7 @@ are, which installed toolchain is used, and where inputs are fetched from. The c
 
 The file is optional: without it every key has its default, which is enough on most machines. `OTOK_CONFIG` names
 another file. Each key also has an environment variable, which wins over the file; a command-line flag wins over both.
+The file is UTF-8; a byte order mark at its start is ignored (otok 0.7.10 and later).
 
 ## Examples
 

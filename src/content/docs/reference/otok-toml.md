@@ -31,6 +31,9 @@ deny-licenses = ["GPL-3.0-only", "AGPL-3.0-only"]
 
 An unknown key, a wrong type or a misspelled name is an error, reported with its line before anything is resolved.
 
+The file is UTF-8. A byte order mark at its start, which Windows PowerShell 5.1 and some editors write, is ignored
+(otok 0.7.10 and later; older ones refuse the file); so it is in the files of `include`.
+
 ## `[otok]`
 
 | Key | Meaning |

@@ -100,7 +100,8 @@ shown on its [catalog](https://otok-dev.github.io/index/) page, with the differe
 
 ## The rules a recipe follows
 
-- **Text only.** A recipe directory holds UTF-8 text (at most 256 files, 1 MiB). Anything binary comes with the source
+- **Text only.** A recipe directory holds UTF-8 text (at most 256 files, 1 MiB; `recipe.toml` without a byte order
+  mark, which `otok.toml` may have). Anything binary comes with the source
   or as a resource with a URL and a hash; a prebuilt library cannot hide in a recipe. A large generated text may come
   compressed as a `*.xz` file, which the build unpacks with `otok.decompress` and which is checked and shown on the
   catalog page unpacked (at most 16 MiB unpacked in all).
