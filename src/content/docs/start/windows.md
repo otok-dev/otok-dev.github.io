@@ -107,6 +107,10 @@ target_link_libraries(hello PRIVATE otok::LZ4)
 otok_copy_runtime_dlls(hello)
 ```
 
+Run CMake in the *Developer PowerShell for VS* (from the Start menu), which puts Visual Studio's CMake on the `PATH`;
+a plain PowerShell has none unless you installed CMake yourself (`scoop install cmake`). otok itself needs no developer
+prompt.
+
 ```powershell
 cmake -S . -B build -A x64
 cmake --build build --config Debug

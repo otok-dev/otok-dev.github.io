@@ -25,15 +25,16 @@ once to accept its license. otok fetches sources with `git`, which Xcode's comma
 
 ## Windows
 
-With [Scoop](https://scoop.sh):
+With [Scoop](https://scoop.sh), which needs `git` before it can add a bucket, as otok does to fetch sources:
 
 ```powershell
+scoop install git
 scoop bucket add otok https://github.com/otok-dev/scoop-bucket
 scoop install otok
 ```
 
 The Windows target builds with Visual Studio 2022 or 2026 and its *Desktop development with C++* workload
-(otok finds the newest installation by itself). otok needs `git` on the `PATH` (`scoop install git`).
+(otok finds the newest installation by itself).
 
 Builds run in a sandbox and see their directories through short drive letters, which you will meet in build logs:
 see [Installation details](/start/install-details/#windows).
