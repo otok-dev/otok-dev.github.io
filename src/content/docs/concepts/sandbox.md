@@ -125,9 +125,13 @@ The DLL never:
 Two more things live in the DLL, with the sandbox and without it. Windows' build tools fail on paths longer than 260
 characters, so builds see the cache and their work directories through short drive letters that only otok and the
 processes of its builds have (see [Installation details](/start/install-details/#short-paths)); the DLL gives these to every new process and
-writes paths back through them. And where otok runs without a desktop (a service, SSH, a CI runner installed as a
-service), otok makes a window station and a desktop of its own for the container, since Windows opens the service's
-one to none.
+writes paths back through them.
+
+Where otok runs without a desktop (SSH, a service, a CI runner installed as a service), Windows lets no container use
+the window station of the session, and every program of a build would end before it starts. There otok itself, not the
+DLL, lets its container use that window station, which belongs to your logon session and ends with it, and makes a
+desktop of its own on it for the builds; no administrator rights are needed (otok 0.7.11 and later; earlier versions
+needed them there).
 
 ## Checking it yourself
 
