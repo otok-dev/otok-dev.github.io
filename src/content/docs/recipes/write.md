@@ -442,7 +442,7 @@ The helpers run only the programs of `[toolchains]`, but the build's own tools r
 runs perl and m4, meson runs ninja and pkg-config, GCC runs make for a link with LTO. On macOS and Linux each of
 them finds the toolchain the recipe declares, before anything installed on the machine. When a build runs a program
 of the machine that tool recipes build (perl, python, m4, bison, flex, nasm, make, cmake, ninja, meson, pkg-config,
-autoconf and their kin) without the recipe declaring it, otok says so after the build:
+autoconf and their kin) without the recipe declaring it, otok says so after the build (otok 0.7.7 and later):
 
 ```text
 warning: the build of ffmpeg ran programs of this machine that its recipe does not declare in [toolchains]:
@@ -459,6 +459,11 @@ has:
 make = { version = ">= 3.81", default-recipe = "apotocki/make" }
 perl = false  # configure runs 'perl -v' whatever its options; perl makes only the documentation, disabled here
 ```
+
+A recipe with `false` needs otok 0.7.7 or later. CMake's `FindPython` looks for versioned names too (`python3.12`) once
+`python3` fails, so for a CMake project that only looks for Python, turn the search off instead:
+`CMAKE_DISABLE_FIND_PACKAGE_Python3 = true` in the defines of `otok.cmake` (or the project's own switch, such as
+OpenCV's `OPENCV_PYTHON_SKIP_DETECTION`).
 
 ## Tools
 
