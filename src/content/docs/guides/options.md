@@ -19,8 +19,8 @@ otok info apotocki/boost
 
 ```text
 options of 1.92.0 (every variant):
-  icu        bool   default false
-  libraries  list (atomic|charconv|chrono|...|url|wave)  default []
+  icu        bool  default false
+  libraries  list  default []     of atomic|charconv|chrono|...|url|wave
 ```
 
 Set them in the library's table:
