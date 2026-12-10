@@ -124,8 +124,8 @@ Sometimes you need such a library in `[deps]` without linking it: for an option 
 data files. An Android app whose shared library holds ICU still needs ICU's data file, built with the app's own filter:
 
 ```toml
-[deps.efs-core]
-recipe = { git = "https://example.com/recipes.git", rev = "<commit>", path = "efs-core" }  # holds ICU
+[deps.app-core]
+recipe = { git = "https://example.com/recipes.git", rev = "<commit>", path = "app-core" }  # holds ICU
 linkage = "dynamic"
 
 [deps.icu4c]
