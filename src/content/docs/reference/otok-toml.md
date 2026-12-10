@@ -76,6 +76,7 @@ A library your project uses. The table's name is the library's name.
 | `linkage` | `"static"` or `"dynamic"`, for this library; its recipe must offer it. |
 | `cflags`, `cxxflags`, `ldflags` | Flags for this library. |
 | `source` | `{ path = "<dir>" }`: build from a local source instead of the recipe's. |
+| `link` | `false`: your build does not link the library itself; you name it for its version, options or data files, and its code is inside a dynamic library of the graph (otok 0.7.12 and later). See [Static libraries inside dynamic ones](/guides/options/#static-libraries-inside-dynamic-ones). |
 | `bundle-data` | `true`: the library's data files are also resources of its products (Apple). |
 | `deliver` | `["protoc"]`, or `true` for all: the programs of the library's recipe, at the library's version, built for this machine into `Otok/tools/`. See [Tools for your own build](/guides/tools/). |
 | `cmake` | The library's CMake packages under their usual names, replacing the recipe's `[cmake]` tables: `{ ZLIB = { targets = { "ZLIB::ZLIB" = "ZLIB" } } }`, or `false` for none. See [CMake projects with find_package](/guides/cmake/). |

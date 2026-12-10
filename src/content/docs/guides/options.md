@@ -111,13 +111,36 @@ not disturb each other (`independent-copies`, otok 0.7.0 and later), and Qt's mo
 build does with the copies it bundles.
 
 The error names the ways out: `linkage = "static"` for the library to take the copies; `linkage = "static"` for the
-dynamic libraries holding it, so that none is inside them; or the library out of `[deps]` if you name it only for its
-version or flags. A dynamic library that is no dependency of your project is set in a profile (below).
+dynamic libraries holding it, so that none is inside them; or `link = false` for the library if you name it only for
+its version, options, flags or data (below). A dynamic library that is no dependency of your project is set in a
+profile (below).
 
 A static library that only dynamic libraries hold, and that you do not name in `[deps]`, does not exist for your build:
 its headers and licenses stay in the output, but it has no products, `otok::` targets or CMake package of its own, and
 its archives are left out. `otok metadata` marks it `"hidden": true` in its output, so a script knows before
 `otok install`.
+
+Sometimes you need such a library in `[deps]` without linking it: for an option only your project can give, or for its
+data files. An Android app whose shared library holds ICU still needs ICU's data file, built with the app's own filter:
+
+```toml
+[deps.efs-core]
+recipe = { git = "https://example.com/recipes.git", rev = "<commit>", path = "efs-core" }  # holds ICU
+linkage = "dynamic"
+
+[deps.icu4c]
+recipe = "apotocki/icu4c"
+version = "~> 79.1"
+options = { data = "file", data-filter = "icu-filter.json" }
+link = false
+```
+
+With `link = false` (otok 0.7.12 and later) the entry chooses the library's version, options, flags and linkage as
+usual, but your build does not link it, so its own products are no second copy and nothing is reported. Unless
+something else makes it exist (a static library of yours whose products hold it, or a dynamic build of it), it is left
+out as above, and its data files stay: `Otok/icu4c/data/icudt79l.dat` for the app's assets, `Otok_icu4c_DATA_DIR` in
+CMake. Without anything holding it, a library may be named so for its data files alone. Two dynamic libraries each
+holding a copy are still reported.
 
 ## Configurations
 
