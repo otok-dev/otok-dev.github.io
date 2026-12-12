@@ -29,7 +29,9 @@ under your license.
    (or Linux with clang-cl) for Windows, any of them with the NDK for Android. With a
    [store of your team](/guides/cache/#sharing-builds-between-machines) in its `config.toml`, the recipe's dependencies
    come from the store when it has them; the recipes you publish are always built on this machine (or taken from its
-   own cache), since publishing says that they build there.
+   own cache), since publishing says that they build there, and their sources are fetched from the locations the recipes
+   name, unless the store has `publish-sources = true` or you pass `--sources-from-build-cache`
+   ([sources in the store](/guides/cache/#sources-in-the-store)).
 
 ## Publish
 

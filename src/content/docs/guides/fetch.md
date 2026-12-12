@@ -19,7 +19,9 @@ asset-mirror = ["https://artifacts.example.com/otok/{sha256}", "file:///Volumes/
 ```
 
 It is tried before the recipe's own URL. To fill one, copy otok's own downloads: `downloads/sha256/` of the
-[cache](/guides/cache/) has exactly that layout.
+[cache](/guides/cache/) has exactly that layout. A team's [store of builds](/guides/cache/#sources-in-the-store) fills
+itself instead: it keeps the sources its machines download, archives and git commits alike, and is asked after the
+mirrors and rewritten URLs (otok 0.7.13 and later).
 
 ## Other locations of a URL
 
@@ -45,8 +47,8 @@ exact = true
 mirrors-only = true
 ```
 
-otok then fetches only from the machine's asset mirrors and rewritten URLs, never from the places recipes or projects
-name, and an input they do not cover is an error that names it. Use it on networks where only some hosts may be
+otok then fetches only from the machine's asset mirrors, rewritten URLs and stores of builds, never from the places
+recipes or projects name, and an input they do not cover is an error that names it. Use it on networks where only some hosts may be
 reached, or to make sure a mirror really holds everything. `mirrors-only = ["boost"]` does the same for some libraries.
 
 ## Offline

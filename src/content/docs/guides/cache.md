@@ -65,14 +65,40 @@ libraries are built. `otok install --no-build-cache` uses the local cache alone.
 
 ```sh
 otok cache status                # where each library would come from: the local cache, a store, a build
-otok cache push                  # put what the local cache holds into the stores that take pushes
+otok cache push                  # put what the local cache holds (builds, sources) into the stores that take pushes
 otok cache push zlib --store URL # the builds of one library, into one store
 ```
 
 Libraries built from a source or recipe of a path on your machine (a `path` of `otok.toml`) are not pushed unless the
-store has `push-local = true`; those of [dev builds](/guides/dev-builds/) never are. [`otok publish`](/recipes/publish/)
+store has `push-local = true`; those of [dev builds](/guides/dev-builds/) never are.
+
+### Sources in the store
+
+A store keeps the sources of the libraries too (otok 0.7.13 and later): the archives of sources and resources, and the
+commits of git repositories (sources, resources, recipes and their submodules). A machine that has to build a library
+asks the stores for its sources before it downloads them from upstream, so a large source travels from its upstream
+once for the whole team, not once per machine and per CI run.
+
+- A store is tried after your [mirrors and rewritten URLs](/guides/fetch/) and before the locations the recipe names.
+- What comes from a store is checked against the sha256 or the commit of the recipe, as every download is: a store
+  cannot change what is built, and a file that does not match is a warning, after which otok tries the next location.
+- A store with `push = true` receives every source this machine downloaded from elsewhere, in the background while it
+  builds. Sources of files and repositories on your machine are pushed only with `push-local = true`.
+- A git commit is kept as git's own pack of that commit alone, its files without history, about the size of a
+  `.tar.gz` of them; otok hands it to git, which checks every file.
+- `sources = false` keeps a store to built libraries alone:
+
+```toml
+[[build-cache]]
+url = "https://otok-cache.example.com/team"
+push = true
+sources = false
+``` [`otok publish`](/recipes/publish/)
 takes the dependencies of the recipes it publishes from the stores and pushes what it builds, but builds those recipes
-on the machine.
+on the machine, from sources fetched from their own locations: a publication says that those locations serve them.
+`publish-sources = true` on a store lets it take their sources from that store too (otok 0.7.13 and later), for a team
+whose store is filled from those locations, such as by its own publishing machine; `otok publish
+--sources-from-build-cache` does the same for every store, for one run.
 
 A library is found in a store only when everything that went into its build is the same, the toolchain included: pin
 the versions of Xcode, Visual Studio, the NDK and the compilers on the machines that share a store. Whoever reads a
@@ -80,7 +106,7 @@ store trusts everyone who may write to it: give the write token to CI and to the
 token to the others.
 
 otok removes nothing from a store; prune it on the server, by the access time of its files (`ac/` holds a small file
-per build, `cas/` the archives they name). The layout and the protocol are in the
+per build or git commit, `cas/` the archives they name and the source archives). The layout and the protocol are in the
 [specification](https://github.com/otok-dev/otok/blob/main/docs/formats/cache.md#12-shared-build-cache).
 
 ## Logs

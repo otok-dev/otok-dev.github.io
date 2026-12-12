@@ -190,7 +190,8 @@ runner. Upload those files, not the whole work directory:
 
 `actions/cache` keeps the builds of one repository's runs. A team with a
 [store of its own](/guides/cache/#sharing-builds-between-machines) can share them between its repositories, its CI and
-its developers instead, or besides: CI puts what it builds into the store, and every machine reading the store takes it.
+its developers instead, or besides: CI puts what it builds into the store, with the sources it downloaded, and every
+machine reading the store takes them.
 In CI the store is given by variables, the token by a secret:
 
 ```yaml
@@ -204,7 +205,8 @@ In CI the store is given by variables, the token by a secret:
 
 A runner reaches the store only where the store can be reached from: a self-hosted runner in the team's network, or a
 store open to the internet over HTTPS. The variables cannot say `push-local`: a project whose libraries are paths of
-its repository pushes them only with a `config.toml` that says so (`OTOK_CONFIG` names one).
+its repository pushes them only with a `config.toml` that says so (`OTOK_CONFIG` names one). A runner that publishes
+recipes with sources from the store sets `OTOK_BUILD_CACHE_PUBLISH_SOURCES: 1` (otok 0.7.13 and later).
 
 ## Other systems
 
