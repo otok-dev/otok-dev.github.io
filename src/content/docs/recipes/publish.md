@@ -31,7 +31,8 @@ under your license.
    come from the store when it has them; the recipes you publish are always built on this machine (or taken from its
    own cache), since publishing says that they build there, and their sources are fetched from the locations the recipes
    name, unless the store has `publish-sources = true` or you pass `--sources-from-build-cache`
-   ([sources in the store](/guides/cache/#sources-in-the-store)).
+   ([sources in the store](/guides/cache/#sources-in-the-store)). Their builds and sources go to a store with
+   `push = true`, those taken from the machine's own cache too.
 
 ## Publish
 

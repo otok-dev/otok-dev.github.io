@@ -93,12 +93,19 @@ once for the whole team, not once per machine and per CI run.
 url = "https://otok-cache.example.com/team"
 push = true
 sources = false
-``` [`otok publish`](/recipes/publish/)
+```
+
+[`otok publish`](/recipes/publish/)
 takes the dependencies of the recipes it publishes from the stores and pushes what it builds, but builds those recipes
 on the machine, from sources fetched from their own locations: a publication says that those locations serve them.
 `publish-sources = true` on a store lets it take their sources from that store too (otok 0.7.13 and later), for a team
 whose store is filled from those locations, such as by its own publishing machine; `otok publish
 --sources-from-build-cache` does the same for every store, for one run.
+
+When the recipes it publishes were built or fetched on the machine before, by `otok publish --dry-run --working-tree`
+(a recipe of a path, not pushed) or `otok bump` (which downloads the new sources without the stores), `otok publish`
+finds them in its local cache and builds nothing: it still pushes those builds and their sources to the stores that
+lack them (otok 0.7.14 and later). The dependencies it finds in the local cache are left to `otok cache push`.
 
 A library is found in a store only when everything that went into its build is the same, the toolchain included: pin
 the versions of Xcode, Visual Studio, the NDK and the compilers on the machines that share a store. Whoever reads a
