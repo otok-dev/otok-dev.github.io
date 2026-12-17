@@ -198,6 +198,19 @@ export = true
 
 Static libraries on Linux are built with `-fPIC`, so that they can be linked into a shared object.
 
+### Builds that run the archiver themselves
+
+A build is the same on every machine when nothing of the machine or the moment gets into its files. With MSVC otok sees
+to it for the compiler and the linker, but `lib.exe` takes `/Brepro` (no time stamps in its archives) on its command
+line alone. `slice.toolchain.arflags` holds the archiver's flags of the slice (otok 0.7.16 and later; empty but with
+MSVC); the CMake, meson and b2 helpers pass them. A build running the archiver itself, nmake or `Configure` included,
+passes them too, with `or {}` for older otok:
+
+```lua
+local arflags = slice.toolchain.arflags or {}
+if #arflags > 0 then table.insert(configure, "ARFLAGS=/nologo " .. table.concat(arflags, " ")) end
+```
+
 ### Dependencies of a tool
 
 A tool recipe's dependencies, and those of every recipe built for a tool, are built static, so that the program needs
