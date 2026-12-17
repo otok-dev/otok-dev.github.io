@@ -208,6 +208,10 @@ store open to the internet over HTTPS. The variables cannot say `push-local`: a 
 its repository pushes them only with a `config.toml` that says so (`OTOK_CONFIG` names one). A runner that publishes
 recipes with sources from the store sets `OTOK_BUILD_CACHE_PUBLISH_SOURCES: 1` (otok 0.7.13 and later).
 
+A store behind a proxy that limits the size of a request, such as Cloudflare (100 MB on its free plan), takes large
+builds and sources cut into parts: `OTOK_BUILD_CACHE_PART_SIZE: 64M` in the pushing job (otok 0.7.15 and later; see
+[parts](/guides/cache/#large-files-in-parts)). Jobs that only read need nothing.
+
 ## Other systems
 
 The same pattern works anywhere: the cache is one directory (`OTOK_CACHE_DIR` moves it), and nothing in it depends on

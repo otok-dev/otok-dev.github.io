@@ -107,6 +107,23 @@ When the recipes it publishes were built or fetched on the machine before, by `o
 finds them in its local cache and builds nothing: it still pushes those builds and their sources to the stores that
 lack them (otok 0.7.14 and later). The dependencies it finds in the local cache are left to `otok cache push`.
 
+### Large files in parts
+
+Some servers and proxies refuse a request above a size: Cloudflare, in front of a store reached from the internet,
+refuses bodies above 100 MB on its free plan. `part-size` on a store cuts what is pushed larger than that into parts
+(otok 0.7.15 and later):
+
+```toml
+[[build-cache]]
+url = "https://otok-cache.example.com/team"
+push = true
+part-size = "64M"   # bytes, or K, M, G; 0 or none cuts nothing
+```
+
+Nothing is cut unless a machine says so, and reading needs no setting: otok joins the parts and checks the whole as it
+checks any file of a store. In CI, `OTOK_BUILD_CACHE_PART_SIZE` gives the stores of the variables a part size. An otok
+older than 0.7.15 does not read builds cut into parts: it builds them, with a warning.
+
 A library is found in a store only when everything that went into its build is the same, the toolchain included: pin
 the versions of Xcode, Visual Studio, the NDK and the compilers on the machines that share a store. Whoever reads a
 store trusts everyone who may write to it: give the write token to CI and to the people who build releases, a read
