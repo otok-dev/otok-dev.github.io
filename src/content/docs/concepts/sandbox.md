@@ -155,7 +155,10 @@ needed them there).
   "not found" and "access denied" differently, but it can neither list a directory nor read a file there. (Seatbelt on
   macOS shows such metadata too.) It also sees the names of the directories on the way to its toolchains (`Program
   Files` in a listing of `C:\`), which its tools look up; nothing beside them.
-- **64-bit processes.** A 32-bit program in a build runs in the container without the DLL's fixes.
+- **64-bit processes.** A 32-bit program in a build runs in the container without the DLL's fixes, and the programs it
+  starts do not see the drive letters of the build's paths. otok names the 32-bit programs a build started in the hint
+  of a failed build, and with `-v` after one that passed (otok 0.7.19 and later). Many run harmlessly, such as the
+  `vswhere.exe` of the Visual Studio Installer, which Boost's `b2` runs.
 - **Cost.** Ending a process in an AppContainer costs the kernel a little more; builds take about a tenth longer than
   without the sandbox. Rarely, after long uptime, Windows gets into a state where it costs far more: otok measures it
   before the first build, and warns that builds will be slow and a reboot usually clears it.
