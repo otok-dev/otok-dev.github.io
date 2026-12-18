@@ -480,23 +480,41 @@ name only interfaces every such machine has.
 
 The helpers run only the programs of `[toolchains]`, but the build's own tools run others by name: a configure script
 runs perl and m4, meson runs ninja and pkg-config, GCC runs make for a link with LTO. On macOS and Linux each of
-them finds the toolchain the recipe declares, before anything installed on the machine. When a build runs a program
-of the machine that tool recipes build (perl, python, m4, bison, flex, nasm, make, cmake, ninja, meson, pkg-config,
-autoconf and their kin) without the recipe declaring it, otok says so after the build (otok 0.7.7 and later):
-
-```text
-warning: the build of ffmpeg ran programs of this machine that its recipe does not declare in [toolchains]:
-perl ('/usr/bin/perl'); declare each with the tool recipe that builds it ('default-recipe', recipe-toml.md 13), …
-```
-
-`otok install` warns, and `otok publish` refuses the recipe: the program's version is in no key, so two machines with
-other versions would build differently under one key. Declare the program with the recipe that builds it, or, when
-the build only looks for it and does not need it, say so with `false`; the build then finds none, whatever the machine
-has:
+them finds the toolchain the recipe declares, and nothing else of what the machine has installed (otok 0.7.22 and
+later). Of the system's directories (`/usr/bin`, `/bin`, `/usr/sbin`, `/sbin`, `/usr/local/bin`) a build sees the base
+programs alone: the shell, the POSIX utilities and coreutils (`sed`, `awk`, `grep`, `find`, `diff`, `patch`…), the
+archivers (`tar`, `gzip`, `bzip2`, `xz`), and the compilers and binutils of its build environment. bison, flex, perl,
+python3, pkg-config or cmake there are not found, whether the machine has them or not, so a configure script that only
+looks for one takes the same path on every machine. A program the build needs comes from the tool recipe that builds
+it, declared in `[toolchains]`:
 
 ```toml
 [toolchains]
 make = { version = ">= 3.81", default-recipe = "apotocki/make" }
+perl = { version = ">= 5.30", default-recipe = "apotocki/perl" }
+```
+
+When a build fails because it looked for one of the hidden programs, otok says so:
+
+```text
+hint: the build looked for 'bison', which this machine has but builds do not see: …
+```
+
+The directories of the build environment itself stay as they are: Xcode's, the Android NDK's, LLVM's. Xcode brings
+some programs that tool recipes build (python3, bison, m4); when a build runs one of them without the recipe declaring
+it, otok says so after the build:
+
+```text
+warning: the build of ffmpeg ran programs of this machine that its recipe does not declare in [toolchains]:
+python3 ('/Applications/Xcode.app/Contents/Developer/usr/bin/python3'); declare each with the tool recipe that builds it …
+```
+
+`otok install` warns, and `otok publish` refuses the recipe: the program's version is in no key. Declare the program
+with the recipe that builds it, or, when the build only looks for it and does not need it, say so with `false`; the
+build then finds none:
+
+```toml
+[toolchains]
 perl = false  # configure runs 'perl -v' whatever its options; perl makes only the documentation, disabled here
 ```
 
