@@ -60,8 +60,10 @@ token-file = "~/.config/example/otok-cache-write-token"
 
 `otok install` looks for each library in the local cache first, then in the stores in their order, and builds only
 what none has; it fetches the sources of those alone. A library found in a store is checked (its hash, the key it was
-built for, its binaries) before it enters the local cache. A store that cannot be reached is a warning, and the
-libraries are built. `otok install --no-build-cache` uses the local cache alone.
+built for, its binaries) before it enters the local cache. A request to a store that fails is a warning, and the library
+is built (or not pushed); after three failures in a row, reads and pushes counted apart, the store is left alone for the
+rest of the command (otok 0.7.21 and later; earlier, after the first). What a command has found in a store or pushed to it
+is not asked for or sent again. `otok install --no-build-cache` uses the local cache alone.
 
 ```sh
 otok cache status                # where each library would come from: the local cache, a store, a build
