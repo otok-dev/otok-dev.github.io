@@ -480,7 +480,7 @@ name only interfaces every such machine has.
 
 The helpers run only the programs of `[toolchains]`, but the build's own tools run others by name: a configure script
 runs perl and m4, meson runs ninja and pkg-config, GCC runs make for a link with LTO. On macOS and Linux each of
-them finds the toolchain the recipe declares, and nothing else of what the machine has installed (otok 0.7.22 and
+them finds the toolchain the recipe declares, and nothing else of what the machine has installed (otok 0.8.0 and
 later). Of the system's directories (`/usr/bin`, `/bin`, `/usr/sbin`, `/sbin`, `/usr/local/bin`) a build sees the base
 programs alone: the shell, the POSIX utilities and coreutils (`sed`, `awk`, `grep`, `find`, `diff`, `patch`…), the
 archivers (`tar`, `gzip`, `bzip2`, `xz`), and the compilers and binutils of its build environment. bison, flex, perl,
