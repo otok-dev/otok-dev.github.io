@@ -357,6 +357,33 @@ built. When the compiled library needs a definition in its consumers (`TOML_HEAD
 installed headers in `build.lua`, so that every consumer sees it: a product's `defines` reach C++ consumers on Apple
 platforms only through Clang modules.
 
+## Variants that exclude each other
+
+Some libraries come as variants of one interface, and a program links one of them: Boost.Test's
+`unit_test_framework`, `test_exec_monitor` and `prg_exec_monitor`, or Boost.Stacktrace's backends. Their products name
+one group with `alternatives`:
+
+```toml
+[[product]]
+name = "BoostStacktraceBasic"
+libraries = ["stacktrace_basic"]
+headers = false
+depends = ["Boost"]
+alternatives = "stacktrace"
+
+[[product]]
+name = "BoostStacktraceNoop"
+libraries = ["stacktrace_noop"]
+headers = false
+depends = ["Boost"]
+alternatives = "stacktrace"
+```
+
+No product may hold two products of one group through `depends`. The products of a recipe that depends on this one
+hold none of the group's libraries: the consumer links the variant it wants by naming its product
+(`otok::BoostStacktraceBasic`, `OtokProducts`, a SwiftPM product), or Boost's auto-linking picks it on Windows. A
+library that a product outside the group also holds, such as Boost's `exception`, stays in the dependents' products.
+
 ## Defines
 
 A product's `defines` are the macros its headers need in whoever includes them: a library's headers on Windows often
