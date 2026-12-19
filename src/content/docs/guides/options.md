@@ -209,7 +209,9 @@ cxx-standard = 23
 `c-standard` does the same for C. Without them, each target gets the lowest standard every recipe allows, which
 `otok install` prints. A recipe that cannot build with the standard you ask for is an error before anything is built.
 `-std=` in flags is refused: the standard is a key of its own. GCC and Clang get its GNU dialect, `-std=gnu++23`, as
-they use without a flag, so that code written for them keeps its extensions (`asm`); MSVC gets `/std:c++latest`.
+they use without a flag, so that code written for them keeps its extensions (`asm`); MSVC gets `/std:c++latest`. In
+CMake builds CMake chooses the flag itself from `CMAKE_CXX_STANDARD`, which otok sets (MSVC: `/std:c++23` where the
+compiler has it), and the configure checks of the project are compiled in the standard too.
 
 ## Profiles
 
