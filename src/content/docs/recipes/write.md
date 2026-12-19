@@ -196,6 +196,10 @@ default-recipe = "apotocki/pixman"
 export = true
 ```
 
+`export` belongs to the dynamic library's own recipe and names one library: it stays exported also when another
+static dependency of yours depends on it, while its own static dependencies are hidden unless you export them too. In
+the recipe of a static library `export` has no effect.
+
 Static libraries on Linux are built with `-fPIC`, so that they can be linked into a shared object.
 
 ### Builds that run the archiver themselves
