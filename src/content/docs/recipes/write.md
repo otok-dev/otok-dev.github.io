@@ -489,7 +489,9 @@ later). Of the system's directories (`/usr/bin`, `/bin`, `/usr/sbin`, `/sbin`, `
 programs alone: the shell, the POSIX utilities and coreutils (`sed`, `awk`, `grep`, `find`, `diff`, `patch`…), the
 archivers (`tar`, `gzip`, `bzip2`, `xz`), and the compilers and binutils of its build environment. bison, flex, perl,
 python3, pkg-config or cmake there are not found, whether the machine has them or not, so a configure script that only
-looks for one takes the same path on every machine. A program the build needs comes from the tool recipe that builds
+looks for one takes the same path on every machine. On Windows, the builds of `windows/msvc` and `windows/clang-cl` see
+Visual Studio's environment without the CMake and Ninja of the IDE, its vcpkg and its test tools, so a build on a
+machine with the full Visual Studio finds what one with the Build Tools alone finds (otok 0.8.4 and later). A program the build needs comes from the tool recipe that builds
 it, declared in `[toolchains]`:
 
 ```toml

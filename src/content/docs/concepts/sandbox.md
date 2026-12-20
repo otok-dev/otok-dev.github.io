@@ -138,8 +138,9 @@ needed them there).
 - The DLL's source is one file, [`src/otok-sandbox/sandbox_dll.cpp`](https://github.com/otok-dev/otok/blob/main/src/otok-sandbox/sandbox_dll.cpp),
   with each hook explained where it is made. The release binaries are built from the tagged source by the
   repository's own [workflow](https://github.com/otok-dev/otok/actions), in public.
-- What the container was refused during a build is logged in `sandbox.log` of the build's work directory;
-  `--keep-build-dirs` keeps the work directories, of a failed build in the cache's `failed/` directory.
+- What the container was refused during a build is logged in `sandbox.log` of the build's work directory, with the
+  exceptions that ended its programs and where they were raised; a failed build's `sandbox.log` is kept in the
+  cache's `failed/` directory, and `--keep-build-dirs` keeps its whole work directory there.
 - `--no-sandbox` builds without the container; the DLL then only gives the drive letters, which
   `--no-virtual-paths` turns off too.
 
@@ -159,6 +160,9 @@ needed them there).
   starts do not see the drive letters of the build's paths. otok names the 32-bit programs a build started in the hint
   of a failed build, and with `-v` after one that passed (otok 0.7.19 and later). Many run harmlessly, such as the
   `vswhere.exe` of the Visual Studio Installer, which Boost's `b2` runs.
-- **Cost.** Ending a process in an AppContainer costs the kernel a little more; builds take about a tenth longer than
+- **Integrity level of what it builds.** Windows marks every file an AppContainer process makes with a Low integrity
+  label, and a program carrying it runs at Low integrity wherever it is started: it cannot write your directories. otok
+  removes the label from the programs of each build before they go into the cache, and once from those an earlier otok
+  left there (otok 0.8.4 and later).- **Cost.** Ending a process in an AppContainer costs the kernel a little more; builds take about a tenth longer than
   without the sandbox. Rarely, after long uptime, Windows gets into a state where it costs far more: otok measures it
   before the first build, and warns that builds will be slow and a reboot usually clears it.

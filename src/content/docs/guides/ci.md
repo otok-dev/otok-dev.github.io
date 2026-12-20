@@ -161,10 +161,11 @@ distribution, which go into the step that installs bubblewrap:
 
 ## When a build fails
 
-otok prints the end of the build's log and keeps the whole log in the cache's `failed/` directory. With
-`OTOK_KEEP_BUILD_DIRS=1` (or `--keep-build-dirs`) it keeps the build's work directory there too, which holds
-`sandbox.log`: what the sandbox refused the build, often the cause when a build passes on your machine and fails on the
-runner. Upload those files, not the whole work directory:
+otok prints the end of the build's log and keeps the whole log in the cache's `failed/` directory, and on Windows
+`sandbox.log` beside it: what the sandbox refused the build, often the cause when a build passes on your machine and
+fails on the runner, and where an exception that ended one of its programs was raised (otok names that one in its
+hint). With `OTOK_KEEP_BUILD_DIRS=1` (or `--keep-build-dirs`) it keeps the build's whole work directory there. Upload
+those files, not the whole work directory:
 
 ```yaml
       - name: Libraries
