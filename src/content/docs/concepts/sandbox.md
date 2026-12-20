@@ -139,8 +139,9 @@ needed them there).
   with each hook explained where it is made. The release binaries are built from the tagged source by the
   repository's own [workflow](https://github.com/otok-dev/otok/actions), in public.
 - What the container was refused during a build is logged in `sandbox.log` of the build's work directory, with the
-  exceptions that ended its programs and where they were raised; a failed build's `sandbox.log` is kept in the
-  cache's `failed/` directory, and `--keep-build-dirs` keeps its whole work directory there.
+  exceptions that ended its programs and where they were raised; a failed build's work directory, `sandbox.log` with
+  it, is kept in the cache's `failed/` directory (otok 0.8.6 and later; before, its logs alone without
+  `--keep-build-dirs`).
 - `--no-sandbox` builds without the container; the DLL then only gives the drive letters, which
   `--no-virtual-paths` turns off too.
 
@@ -161,8 +162,10 @@ needed them there).
   of a failed build, and with `-v` after one that passed (otok 0.7.19 and later). Many run harmlessly, such as the
   `vswhere.exe` of the Visual Studio Installer, which Boost's `b2` runs.
 - **Integrity level of what it builds.** Windows marks every file an AppContainer process makes with a Low integrity
-  label, and a program carrying it runs at Low integrity wherever it is started: it cannot write your directories. otok
-  removes the label from the programs of each build before they go into the cache, and once from those an earlier otok
-  left there (otok 0.8.4 and later).- **Cost.** Ending a process in an AppContainer costs the kernel a little more; builds take about a tenth longer than
+  label, and a program carrying it runs at Low integrity wherever it is started: it cannot write your directories. In
+  the sandbox that harms nothing, so the programs in the cache keep it; a build without the sandbox (`--no-sandbox`)
+  removes it from the programs of the cache it uses before it starts (otok 0.8.6 and later). A program of the cache you
+  run yourself may still carry it: `icacls "<program>" /setintegritylevel medium` removes it.
+- **Cost.** Ending a process in an AppContainer costs the kernel a little more; builds take about a tenth longer than
   without the sandbox. Rarely, after long uptime, Windows gets into a state where it costs far more: otok measures it
   before the first build, and warns that builds will be slow and a reboot usually clears it.

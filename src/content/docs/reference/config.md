@@ -85,7 +85,7 @@ to the current directory.
 | `git` | `OTOK_GIT` | The git program, when it is not on the `PATH`. |
 | `sandbox` | `OTOK_SANDBOX` | `false` to build without the sandbox (as `--no-sandbox`): on a machine that has none, or for a build it stops; every build warns. |
 | `virtual-paths` | `OTOK_VIRTUAL_PATHS` | Windows: builds see the cache and their work directories through short drive letters, since Windows' build tools fail on paths over 260 characters; `false` (as `--no-virtual-paths`) gives them the real paths. |
-| `keep-build-dirs` | `OTOK_KEEP_BUILD_DIRS` | Keep the work directories of failed builds, not only their logs. |
+| `keep-build-dirs` | `OTOK_KEEP_BUILD_DIRS` | Keep the work directories of every failed build, not only of the last failure of each slice (otok 0.8.6 and later; before, not only their logs). |
 | `color` | `OTOK_COLOR` | `"auto"`, `"always"` or `"never"`. |
 
 An unknown key is a warning, not an error, so one machine can run several versions of otok.

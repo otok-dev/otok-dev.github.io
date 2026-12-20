@@ -144,8 +144,8 @@ print("cJSON \(String(cString: cJSON_Version()))")
 ```
 
 When a build fails, otok prints the end of its log and keeps the whole log: `otok log cjson` shows it. `-v` shows the
-commands each slice runs, `-vv` their output, and `--keep-build-dirs` keeps the work directory of a failed build for
-you to look into.
+commands each slice runs, `-vv` their output. The work directory of a failed build stays in the cache's `failed/` directory for
+you to look into (otok 0.8.6 and later; earlier with `--keep-build-dirs`, which now keeps that of every failure).
 
 On Windows the paths `build.lua` gets (`slice.source`, `slice.prefix`, the dependencies' prefixes, toolchains) are on
 short drive letters that only otok and the build's processes see ([Installation details](/start/install-details/#short-paths)): use them
