@@ -198,7 +198,7 @@ differ, as fairly as we can put it. If something here is wrong or out of date, p
 [issue](https://github.com/otok-dev/otok/issues).
 
 **vcpkg.** Microsoft's package manager for C and C++ builds libraries from source too, and its catalog is far larger:
-thousands of ports, where otok's [index](https://otok-dev.github.io/index/) has some seventy libraries. It is mature,
+thousands of ports, where otok's [index](https://otok-dev.github.io/index/) has some ninety libraries. It is mature,
 integrates with CMake and MSBuild, and its binary caching serves teams and CI. otok differs in where a build is
 described and in what it delivers. Everything that changes a build is in `otok.toml`, where vcpkg spreads it over its
 manifest, its configuration, triplets and overlays ([above](#one-file-says-everything)). For Apple platforms otok

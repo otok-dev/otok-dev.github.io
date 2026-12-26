@@ -551,6 +551,23 @@ end
 return out
 ```
 
+A program only some users need can depend on an option (otok 0.8.8 and later). Otherwise every tool that links the
+library builds the program too:
+
+```toml
+[options.server]
+type = "bool"
+default = false
+doc = "Build the server."
+
+[tool]
+programs = ["protoc", { program = "server", when = { option = "server" } }]
+```
+
+`when` tests options and `os`. `build` returns the programs whose condition holds, and no others:
+`if slice.is_tool and options.server then`. An older otok does not see a version of the recipe written this way and
+keeps using the versions it can read.
+
 Tool slices are built by the target of the machine's system (`macosx` of `apple` on a Mac, `linux`, `windows`), so a
 tool for every machine needs a variant for each of these three. `apotocki/protobuf` is an example of a library that is
 also a tool.

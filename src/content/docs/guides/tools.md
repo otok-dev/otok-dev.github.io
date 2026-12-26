@@ -47,6 +47,17 @@ Otok/
 `deliver` lists the programs your build runs. A recipe may build several (`otok info apotocki/protobuf` shows its
 `[tool] programs`); `deliver = true` takes all of them. A name the recipe does not build is an error.
 
+Some recipes build a program only with an option (otok 0.8.8 and later); `otok info` shows it as
+`server (when option server)`. Set the option in the tool's entry, `[tool-deps.<library>]`, even when `deliver` is in
+`[deps.<library>]`:
+
+```toml
+[tool-deps.example]
+recipe = "publisher/example"
+options = { server = true }
+deliver = ["server"]
+```
+
 ### Using it from CMake
 
 `otok-tools.cmake` sets `Otok_TOOL_<program>` to the absolute path of each program:
